@@ -12,6 +12,7 @@ import * as dynamodb from "aws-cdk-lib/aws-dynamodb";
 import * as lambda from "aws-cdk-lib/aws-lambda";
 import * as s3 from "aws-cdk-lib/aws-s3";
 import { Construct } from "constructs";
+import * as path from "node:path";
 
 /**
  * CDKスタックファイル
@@ -66,13 +67,15 @@ export class CdkStack extends Stack {
       removalPolicy: RemovalPolicy.DESTROY,
     });
 
+    const backendLambdaCode = lambda.Code.fromAsset(
+      path.join(__dirname, "../../backend/dist"),
+    );
+
     // Lambda Authorizersと関数の作成
     const authLambda = new lambda.Function(this, "AuthLambda", {
       runtime: lambda.Runtime.NODEJS_24_X,
-      handler: "index.handler",
-      code: lambda.Code.fromInline(
-        'exports.handler = async () => ({ statusCode: 200, body: \"\" });',
-      ),
+      handler: "lambda.handler",
+      code: backendLambdaCode,
       timeout: Duration.seconds(10),
       environment: {
         USERS_TABLE: usersTable.tableName,
@@ -84,10 +87,8 @@ export class CdkStack extends Stack {
     // トークンリフレッシュ用のLambda関数
     const refreshLambda = new lambda.Function(this, "RefreshLambda", {
       runtime: lambda.Runtime.NODEJS_24_X,
-      handler: "index.handler",
-      code: lambda.Code.fromInline(
-        'exports.handler = async () => ({ statusCode: 200, body: \"\" });',
-      ),
+      handler: "lambda.handler",
+      code: backendLambdaCode,
       timeout: Duration.seconds(10),
       environment: {
         REFRESH_TOKENS_TABLE: refreshTokensTable.tableName,
@@ -97,10 +98,8 @@ export class CdkStack extends Stack {
     // ユーザー情報取得・更新用のLambda関数
     const userLambda = new lambda.Function(this, "UserLambda", {
       runtime: lambda.Runtime.NODEJS_24_X,
-      handler: "index.handler",
-      code: lambda.Code.fromInline(
-        'exports.handler = async () => ({ statusCode: 200, body: \"\" });',
-      ),
+      handler: "lambda.handler",
+      code: backendLambdaCode,
       timeout: Duration.seconds(10),
       environment: {
         USERS_TABLE: usersTable.tableName,
@@ -111,10 +110,8 @@ export class CdkStack extends Stack {
     // API Gateway用のオーソライザーLambda関数
     const authorizerLambda = new lambda.Function(this, "AuthorizerLambda", {
       runtime: lambda.Runtime.NODEJS_24_X,
-      handler: "index.handler",
-      code: lambda.Code.fromInline(
-        'exports.handler = async () => ({ principalId: \"user\", policyDocument: { Version: \"2012-10-17\", Statement: [] } });',
-      ),
+      handler: "authorizer.handler",
+      code: backendLambdaCode,
       timeout: Duration.seconds(5),
       environment: {
         REFRESH_TOKENS_TABLE: refreshTokensTable.tableName,
