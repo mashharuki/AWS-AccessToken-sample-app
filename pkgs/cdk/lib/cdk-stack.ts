@@ -90,6 +90,7 @@ export class CdkStack extends Stack {
               "JWT署名用シークレット（32文字以上）。未設定時はパラメータを使用",
           });
 
+    // CloudFrontからS3バケットへのアクセス許可を設定
     siteBucket.addToResourcePolicy(
       new iam.PolicyStatement({
         actions: ["s3:GetObject"],
@@ -179,6 +180,7 @@ export class CdkStack extends Stack {
       throw new Error(`Failed to build Lambda functions: ${error}`);
     }
 
+    // Lambda関数のコードをS3にアップロードするためのアセットを作成
     const backendLambdaCode = lambda.Code.fromAsset(
       path.join(__dirname, "../../backend"),
       {
@@ -329,6 +331,7 @@ export class CdkStack extends Stack {
       },
     });
 
+    // カスタムエラーレスポンスにCORSヘッダーを追加
     const corsResponseHeaders = {
       "Access-Control-Allow-Origin": "method.request.header.Origin",
       "Access-Control-Allow-Credentials": "'true'",
@@ -353,7 +356,7 @@ export class CdkStack extends Stack {
       handler: authorizerLambda,
     });
 
-    // APIリソースとメソッドの定義
+    // APIリソースとメソッドの定義(/auth/loginなど)
     const authResource = api.root.addResource("auth");
     authResource
       .addResource("login")
@@ -376,6 +379,7 @@ export class CdkStack extends Stack {
 
     // ユーザー情報取得・更新用のリソースとメソッド
     const usersResource = api.root.addResource("users");
+    // /users/me リソースを追加
     const meResource = usersResource.addResource("me");
     // GETおよびPATCHメソッドにオーソライザーを適用
     meResource.addMethod("GET", new apigateway.LambdaIntegration(userLambda), {
