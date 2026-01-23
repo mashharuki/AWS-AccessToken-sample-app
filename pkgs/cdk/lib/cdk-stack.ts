@@ -194,6 +194,19 @@ export class CdkStack extends Stack {
       removalPolicy: RemovalPolicy.DESTROY,
     });
 
+    // Lambda関数のコードをesbuildで事前にバンドル
+    const backendDir = path.join(__dirname, "../../backend");
+
+    // デプロイ前にesbuildでバンドル
+    try {
+      execSync("pnpm build:lambda", {
+        cwd: backendDir,
+        stdio: "inherit",
+      });
+    } catch (error) {
+      throw new Error(`Failed to build Lambda functions: ${error}`);
+    }
+
     const backendLambdaCode = lambda.Code.fromAsset(
       path.join(__dirname, "../../backend"),
       {
@@ -202,15 +215,42 @@ export class CdkStack extends Stack {
           local: {
             tryBundle(outputDir: string) {
               try {
-                fs.cpSync(path.join(__dirname, "../../backend"), outputDir, {
-                  recursive: true,
-                });
-                execSync("npm install --omit=dev", {
-                  cwd: outputDir,
-                  stdio: "inherit",
-                });
+                // package.jsonとdistディレクトリをコピー
+                fs.mkdirSync(outputDir, { recursive: true });
+
+                // package.jsonを読み込んで"type": "module"を削除
+                const packageJson = JSON.parse(
+                  fs.readFileSync(
+                    path.join(__dirname, "../../backend/package.json"),
+                    "utf8",
+                  ),
+                );
+                delete packageJson.type; // CommonJS形式として扱うため削除
+                delete packageJson.devDependencies; // 不要な依存関係を削除
+                delete packageJson.scripts; // スクリプトは不要
+
+                fs.writeFileSync(
+                  path.join(outputDir, "package.json"),
+                  JSON.stringify(packageJson, null, 2),
+                );
+
+                fs.cpSync(
+                  path.join(__dirname, "../../backend/dist"),
+                  path.join(outputDir, "dist"),
+                  { recursive: true },
+                );
+
+                // AWS SDKの依存関係のみインストール（他はバンドル済み）
+                execSync(
+                  "npm install --omit=dev --legacy-peer-deps @aws-sdk/client-dynamodb @aws-sdk/lib-dynamodb",
+                  {
+                    cwd: outputDir,
+                    stdio: "inherit",
+                  },
+                );
                 return true;
-              } catch {
+              } catch (error) {
+                console.error("Local bundling failed:", error);
                 return false;
               }
             },
@@ -219,9 +259,11 @@ export class CdkStack extends Stack {
             "bash",
             "-c",
             [
-              "cp -R . /asset-output",
+              "mkdir -p /asset-output",
+              'node -e "const pkg=require(\'./package.json\'); delete pkg.type; delete pkg.devDependencies; delete pkg.scripts; require(\'fs\').writeFileSync(\'/asset-output/package.json\', JSON.stringify(pkg, null, 2));"',
+              "cp -R dist /asset-output/",
               "cd /asset-output",
-              "npm install --omit=dev",
+              "npm install --omit=dev --legacy-peer-deps @aws-sdk/client-dynamodb @aws-sdk/lib-dynamodb",
             ].join(" && "),
           ],
         },

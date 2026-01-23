@@ -23,6 +23,14 @@ type AuthorizerResponse = {
 
 const authorizerService = new AuthorizerService();
 
+/**
+ * Lambda Authorizerのポリシードキュメントを構築する
+ * @param principalId 
+ * @param effect 
+ * @param resource 
+ * @param context 
+ * @returns 
+ */
 const buildPolicy = (
   principalId: string,
   effect: "Allow" | "Deny",
@@ -43,6 +51,11 @@ const buildPolicy = (
   context,
 });
 
+/**
+ * Authorizationヘッダーからトークンを抽出する
+ * @param authorizationToken 
+ * @returns 
+ */
 const extractToken = (authorizationToken?: string) => {
   if (!authorizationToken) {
     return "";
