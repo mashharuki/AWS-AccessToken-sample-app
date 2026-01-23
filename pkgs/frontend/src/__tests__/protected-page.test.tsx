@@ -4,7 +4,7 @@ import { ProtectedPage } from "../components/ProtectedPage.tsx";
 import { useAuth } from "../hooks/use-auth.ts";
 import * as apiClientModule from "../lib/api-client.ts";
 
-vi.mock("../contexts/use-auth.ts", () => ({
+vi.mock("../hooks/use-auth.ts", () => ({
   useAuth: vi.fn(),
 }));
 
@@ -20,7 +20,9 @@ const setupUseAuth = (overrides?: Partial<ReturnType<typeof useAuth>>) => {
     isAuthenticated: true,
     user: { id: "1", username: "demo" },
     accessToken: "valid-token",
+    csrfToken: "csrf-token",
     login,
+    signup: vi.fn(async () => {}),
     logout,
     refresh,
     ...overrides,

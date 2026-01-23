@@ -1,6 +1,5 @@
 import { decodeJwt } from "jose";
 import { useAuth } from "../hooks/use-auth.ts";
-import "../styles/design-system.module.css";
 import styles from "../styles/TokenDebugPanel.module.css";
 
 interface TokenDebugPanelProps {
@@ -19,7 +18,7 @@ export const TokenDebugPanel = ({ debugMode }: TokenDebugPanelProps) => {
 
   try {
     decodedPayload = decodeJwt(accessToken);
-  } catch (error) {
+  } catch {
     decodeError = true;
   }
 

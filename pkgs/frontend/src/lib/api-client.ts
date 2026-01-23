@@ -2,6 +2,7 @@ export interface ApiClientConfig {
   baseURL: string;
   debugMode: boolean;
   getAccessToken: () => string | null;
+  getCsrfToken?: () => string | null;
   refresh: () => Promise<void>;
 }
 
@@ -28,6 +29,13 @@ export const createApiClient = (config: ApiClientConfig): ApiClient => {
 
     if (token) {
       headers.Authorization = `Bearer ${token}`;
+    }
+
+    if (method !== "GET") {
+      const csrfToken = config.getCsrfToken?.();
+      if (csrfToken) {
+        headers["x-csrf-token"] = csrfToken;
+      }
     }
 
     if (body !== undefined) {

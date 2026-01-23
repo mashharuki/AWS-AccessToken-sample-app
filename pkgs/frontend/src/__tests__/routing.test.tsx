@@ -1,9 +1,9 @@
-import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { MemoryRouter } from "react-router-dom";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App.tsx";
 import { AuthContext } from "../contexts/auth-context.tsx";
-import type { ReactNode } from "react";
 import * as apiClientModule from "../lib/api-client.ts";
 
 vi.mock("../lib/api-client.ts", () => ({
@@ -14,7 +14,9 @@ interface AuthContextValue {
   isAuthenticated: boolean;
   user: { id: string; username: string } | null;
   accessToken: string | null;
+  csrfToken: string | null;
   login: (username: string, password: string) => Promise<void>;
+  signup: (username: string, password: string) => Promise<void>;
   logout: () => void;
   refresh: () => Promise<void>;
 }
@@ -25,7 +27,9 @@ const createMockAuthValue = (
   isAuthenticated: false,
   user: null,
   accessToken: null,
+  csrfToken: null,
   login: vi.fn(async () => {}),
+  signup: vi.fn(async () => {}),
   logout: vi.fn(),
   refresh: vi.fn(async () => {}),
   ...overrides,

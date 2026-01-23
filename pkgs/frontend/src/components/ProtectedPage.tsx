@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
+import { resolveApiBaseUrl } from "../config/runtime-config.js";
 import { useAuth } from "../hooks/use-auth.ts";
 import { createApiClient } from "../lib/api-client.ts";
-import "../styles/design-system.module.css";
 import styles from "../styles/ProtectedPage.module.css";
 import { TokenDebugPanel } from "./TokenDebugPanel.tsx";
 
@@ -19,10 +19,14 @@ interface ProtectedPageProps {
 }
 
 export const ProtectedPage = ({ debugMode = false }: ProtectedPageProps) => {
-  const { accessToken, refresh } = useAuth();
+  const { accessToken, refresh, csrfToken } = useAuth();
   const [data, setData] = useState<ProtectedData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const apiBaseUrl = resolveApiBaseUrl({
+    envValue: import.meta.env.VITE_API_BASE_URL,
+    windowOrigin: window.location.origin,
+  });
 
   useEffect(() => {
     const fetchData = async () => {
@@ -31,15 +35,16 @@ export const ProtectedPage = ({ debugMode = false }: ProtectedPageProps) => {
         setError(null);
 
         const apiClient = createApiClient({
-          baseURL: "http://localhost:3001",
+          baseURL: apiBaseUrl,
           debugMode,
           getAccessToken: () => accessToken,
+          getCsrfToken: () => csrfToken,
           refresh,
         });
 
         const result = await apiClient.get<ProtectedData>("/api/protected");
         setData(result);
-      } catch (err) {
+      } catch {
         setError("データの取得に失敗しました");
       } finally {
         setLoading(false);
@@ -47,7 +52,7 @@ export const ProtectedPage = ({ debugMode = false }: ProtectedPageProps) => {
     };
 
     fetchData();
-  }, [accessToken, refresh]);
+  }, [accessToken, refresh, apiBaseUrl, debugMode, csrfToken]);
 
   if (loading) {
     return (

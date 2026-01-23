@@ -1,7 +1,7 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useContext } from "react";
-import { AuthProvider, AuthContext } from "../contexts/auth-context.tsx";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { AuthContext, AuthProvider } from "../contexts/auth-context.tsx";
 
 const TestConsumer = () => {
   const ctx = useContext(AuthContext);
@@ -141,9 +141,10 @@ describe("AuthContext", () => {
 
     await waitFor(() => {
       expect(fetchMock).toHaveBeenCalledWith(
-        "http://localhost:3001/auth/refresh",
+        expect.stringContaining("/auth/refresh"),
         expect.objectContaining({
           method: "POST",
+          credentials: "include",
         }),
       );
     });

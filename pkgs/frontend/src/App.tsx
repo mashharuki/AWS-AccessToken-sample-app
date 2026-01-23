@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { LoginForm } from "./components/LoginForm.tsx";
 import { ProtectedPage } from "./components/ProtectedPage.tsx";
 import { ProtectedRoute } from "./components/ProtectedRoute.tsx";
+import { SignupForm } from "./components/SignupForm.tsx";
 import { useAuth } from "./hooks/use-auth.ts";
 
 /**
@@ -19,6 +20,16 @@ function App() {
         path="/login"
         element={
           isAuthenticated ? <Navigate to="/protected" replace /> : <LoginForm />
+        }
+      />
+      <Route
+        path="/signup"
+        element={
+          isAuthenticated ? (
+            <Navigate to="/protected" replace />
+          ) : (
+            <SignupForm />
+          )
         }
       />
       <Route

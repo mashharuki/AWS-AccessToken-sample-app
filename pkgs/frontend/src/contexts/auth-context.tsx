@@ -1,5 +1,4 @@
 import { decodeJwt } from "jose";
-import { resolveApiBaseUrl } from "../config/runtime-config.js";
 import {
   createContext,
   type ReactNode,
@@ -9,6 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { resolveApiBaseUrl } from "../config/runtime-config.js";
 
 interface UserInfo {
   id: string;
@@ -19,7 +19,9 @@ interface AuthContextValue {
   isAuthenticated: boolean;
   user: UserInfo | null;
   accessToken: string | null;
+  csrfToken: string | null;
   login: (username: string, password: string) => Promise<void>;
+  signup: (username: string, password: string) => Promise<void>;
   logout: () => void;
   refresh: () => Promise<void>;
 }
@@ -27,7 +29,10 @@ interface AuthContextValue {
 interface LoginResponse {
   accessToken: string;
   user: UserInfo;
+  csrfToken?: string;
 }
+
+interface SignupResponse extends LoginResponse {}
 
 interface RefreshResponse {
   accessToken: string;
@@ -50,6 +55,7 @@ export const AuthContext = createContext<AuthContextValue | undefined>(
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [user, setUser] = useState<UserInfo | null>(null);
+  const [csrfToken, setCsrfToken] = useState<string | null>(null);
   const refreshInProgress = useRef(false);
 
   /**
@@ -77,6 +83,34 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     setAccessToken(data.accessToken);
     setUser(data.user);
+    setCsrfToken(data.csrfToken ?? null);
+  }, []);
+
+  /**
+   * サインアップ処理
+   */
+  const signup = useCallback(async (username: string, password: string) => {
+    const res = await fetch(`${API_BASE_URL}/auth/signup`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include",
+      body: JSON.stringify({ username, password }),
+    });
+
+    if (!res.ok) {
+      throw new Error("Signup failed");
+    }
+
+    const data = (await res.json()) as SignupResponse;
+    if (!data.accessToken || !data.user?.id || !data.user?.username) {
+      throw new Error("Invalid signup response");
+    }
+
+    setAccessToken(data.accessToken);
+    setUser(data.user);
+    setCsrfToken(data.csrfToken ?? null);
   }, []);
 
   /**
@@ -85,6 +119,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const logout = useCallback(() => {
     setAccessToken(null);
     setUser(null);
+    setCsrfToken(null);
   }, []);
 
   /**
@@ -130,6 +165,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     } catch (error) {
       setAccessToken(null);
       setUser(null);
+      setCsrfToken(null);
       throw error;
     } finally {
       refreshInProgress.current = false;
@@ -147,11 +183,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       isAuthenticated: Boolean(accessToken),
       user,
       accessToken,
+      csrfToken,
       login,
+      signup,
       logout,
       refresh,
     }),
-    [accessToken, user, login, logout, refresh],
+    [accessToken, user, csrfToken, login, signup, logout, refresh],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

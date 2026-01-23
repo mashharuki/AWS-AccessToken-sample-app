@@ -1,44 +1,81 @@
-import { createUserRecord, toUserProfile } from "../domain/user-records.js";
+import { GetCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
+import { toUserProfile, type UserRecord } from "../domain/user-records.js";
+import { docClient } from "../lib/dynamodb.js";
 
-const DEMO_USER_RECORD = createUserRecord({
-  userId: "user-demo-001",
-  username: "demo",
-  passwordHash: "hashed-password",
-  createdAt: 1_700_000_000,
-  updatedAt: 1_700_000_100,
-});
+const USERS_TABLE = process.env.USERS_TABLE;
+
+const ensureEnv = (value: string | undefined, name: string) => {
+  if (!value) {
+    throw new Error(`${name} environment variable is required`);
+  }
+  return value;
+};
 
 export class UserService {
-  private readonly users = new Map<string, typeof DEMO_USER_RECORD>([
-    [DEMO_USER_RECORD.userId, DEMO_USER_RECORD],
-  ]);
+  async getProfile(userId: string) {
+    const result = await docClient.send(
+      new GetCommand({
+        TableName: ensureEnv(USERS_TABLE, "USERS_TABLE"),
+        Key: { userId },
+      }),
+    );
 
-  getProfile(userId: string) {
-    const record = this.users.get(userId);
-    if (!record) {
+    if (!result.Item) {
       return null;
     }
 
-    return toUserProfile(record);
+    return toUserProfile(result.Item as UserRecord);
   }
 
-  updateProfile(userId: string, payload: { username?: string }) {
+  async updateProfile(userId: string, payload: { username?: string }) {
     if (payload.username !== undefined && payload.username.trim() === "") {
       return { status: "ValidationError" as const };
     }
 
-    const record = this.users.get(userId);
-    if (!record) {
-      return { status: "UserNotFound" as const };
+    const now = Math.floor(Date.now() / 1000);
+
+    if (payload.username === undefined) {
+      const existing = await this.getProfile(userId);
+      if (!existing) {
+        return { status: "UserNotFound" as const };
+      }
+      return { status: "Ok" as const, user: existing };
     }
 
-    const updated = {
-      ...record,
-      username: payload.username ?? record.username,
-      updatedAt: record.updatedAt + 1,
-    };
-    this.users.set(userId, updated);
+    try {
+      const updated = await docClient.send(
+        new UpdateCommand({
+          TableName: ensureEnv(USERS_TABLE, "USERS_TABLE"),
+          Key: { userId },
+          UpdateExpression: "SET #username = :username, updatedAt = :updatedAt",
+          ExpressionAttributeNames: {
+            "#username": "username",
+          },
+          ExpressionAttributeValues: {
+            ":username": payload.username,
+            ":updatedAt": now,
+          },
+          ConditionExpression: "attribute_exists(userId)",
+          ReturnValues: "ALL_NEW",
+        }),
+      );
 
-    return { status: "Ok" as const, user: toUserProfile(updated) };
+      const user = updated.Attributes as { userId: string; username: string };
+      if (!user) {
+        return { status: "UserNotFound" as const };
+      }
+      return {
+        status: "Ok" as const,
+        user: { id: user.userId, username: user.username },
+      };
+    } catch (error) {
+      if (
+        error instanceof Error &&
+        error.name === "ConditionalCheckFailedException"
+      ) {
+        return { status: "UserNotFound" as const };
+      }
+      throw error;
+    }
   }
 }

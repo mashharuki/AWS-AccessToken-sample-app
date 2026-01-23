@@ -1,11 +1,13 @@
 import { Hono } from "hono";
-import { setCookie, getCookie } from "hono/cookie";
+import { getCookie, setCookie } from "hono/cookie";
 import { AuthService } from "../services/auth.service.js";
 import type {
+  ErrorResponse,
   LoginRequest,
   LoginResponse,
   RefreshResponse,
-  ErrorResponse,
+  SignupRequest,
+  SignupResponse,
 } from "../types/api.types.js";
 
 export const authRoutes = new Hono();
@@ -54,6 +56,7 @@ authRoutes.post("/login", async (c) => {
       accessToken: result.accessToken,
       expiresIn: result.expiresIn,
       user: result.user,
+      csrfToken: result.csrfToken,
     };
 
     return c.json(response, 200);
@@ -67,6 +70,52 @@ authRoutes.post("/login", async (c) => {
     }
 
     // Re-throw other errors to be handled by global error handler
+    throw error;
+  }
+});
+
+// POST /auth/signup
+authRoutes.post("/signup", async (c) => {
+  try {
+    const body = await c.req.json().catch(() => {
+      throw new Error("Invalid JSON");
+    });
+
+    const { username, password } = body as SignupRequest;
+
+    if (!username || !password) {
+      const response: ErrorResponse = {
+        error: "Username and password are required",
+      };
+      return c.json(response, 400);
+    }
+
+    const result = await getAuthService().signup(username, password);
+
+    setCookie(c, "refreshToken", result.refreshToken, {
+      httpOnly: true,
+      secure: true,
+      sameSite: "Strict",
+      path: "/",
+      maxAge: 604800,
+    });
+
+    const response: SignupResponse = {
+      accessToken: result.accessToken,
+      expiresIn: result.expiresIn,
+      user: result.user,
+      csrfToken: result.csrfToken,
+    };
+
+    return c.json(response, 201);
+  } catch (error) {
+    if (error instanceof Error && error.message === "Invalid JSON") {
+      const response: ErrorResponse = {
+        error: "Invalid request body",
+      };
+      return c.json(response, 400);
+    }
+
     throw error;
   }
 });

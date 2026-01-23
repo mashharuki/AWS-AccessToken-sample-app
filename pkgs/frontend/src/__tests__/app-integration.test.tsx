@@ -53,7 +53,7 @@ describe("App Integration", () => {
 
     // Verify the refresh endpoint was called on mount
     expect(mockFetch).toHaveBeenCalledWith(
-      "http://localhost:3001/auth/refresh",
+      expect.stringContaining("/auth/refresh"),
       expect.objectContaining({
         method: "POST",
         credentials: "include",
@@ -119,7 +119,7 @@ describe("App Integration", () => {
     // Verify the refresh endpoint was called on mount
     await waitFor(() => {
       expect(mockFetch).toHaveBeenCalledWith(
-        "http://localhost:3001/auth/refresh",
+        expect.stringContaining("/auth/refresh"),
         expect.objectContaining({
           method: "POST",
           credentials: "include",
@@ -184,7 +184,7 @@ describe("App Integration", () => {
 
     // Verify the refresh endpoint was called
     expect(mockFetch).toHaveBeenCalledWith(
-      "http://localhost:3001/auth/refresh",
+      expect.stringContaining("/auth/refresh"),
       expect.objectContaining({
         method: "POST",
         credentials: "include",

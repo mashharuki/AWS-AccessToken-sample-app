@@ -8,6 +8,11 @@ export interface LoginRequest {
   password: string;
 }
 
+export interface SignupRequest {
+  username: string;
+  password: string;
+}
+
 export interface LoginResponse {
   accessToken: string;
   expiresIn: number;
@@ -15,7 +20,10 @@ export interface LoginResponse {
     id: string;
     username: string;
   };
+  csrfToken?: string;
 }
+
+export interface SignupResponse extends LoginResponse {}
 
 export interface RefreshResponse {
   accessToken: string;

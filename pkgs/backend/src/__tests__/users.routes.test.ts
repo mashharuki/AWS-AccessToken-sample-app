@@ -1,6 +1,6 @@
-import { describe, it, expect, beforeAll } from "vitest";
 import { Hono } from "hono";
 import { SignJWT } from "jose";
+import { beforeAll, describe, expect, it } from "vitest";
 import { userRoutes } from "../routes/user.routes.js";
 
 describe("GET /users/me", () => {
@@ -10,13 +10,18 @@ describe("GET /users/me", () => {
     process.env.JWT_SECRET = jwtSecret;
   });
 
-  const createAccessToken = async (userId: string, username: string) => {
+  const createAccessToken = async (
+    userId: string,
+    username: string,
+    sessionId = "session-demo",
+  ) => {
     const now = Math.floor(Date.now() / 1000);
     const secret = new TextEncoder().encode(jwtSecret);
 
     return new SignJWT({
       sub: userId,
       username,
+      sid: sessionId,
     })
       .setProtectedHeader({ alg: "HS256" })
       .setIssuedAt(now)

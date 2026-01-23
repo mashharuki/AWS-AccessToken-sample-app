@@ -56,8 +56,8 @@ const extractToken = (authorizationToken?: string) => {
 
 /**
  * Lambda Authorizer for API Gateway
- * @param event 
- * @returns 
+ * @param event
+ * @returns
  */
 export const handler = async (
   event: AuthorizerEvent,

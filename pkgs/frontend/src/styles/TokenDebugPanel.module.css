@@ -94,39 +94,28 @@
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-regular);
   color: var(--color-text-primary);
-  font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Courier New', monospace;
+  font-family: "SF Mono", Monaco, "Cascadia Code", "Courier New", monospace;
 }
 
 .codeBlock {
   position: relative;
   padding: var(--spacing-lg);
-  background: #1D1D1F;
+  background: #1d1d1f;
   border-radius: var(--radius-md);
   overflow-x: auto;
 }
 
 .code {
   margin: 0;
-  font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Courier New', monospace;
+  font-family: "SF Mono", Monaco, "Cascadia Code", "Courier New", monospace;
   font-size: var(--font-size-sm);
   line-height: var(--line-height-relaxed);
-  color: #34C759;
+  color: #34c759;
   white-space: pre;
   tab-size: 2;
 }
 
-/* シンタックスハイライト風 */
-.code :global(.key) {
-  color: #FF9500;
-}
-
-.code :global(.string) {
-  color: #FF6B6B;
-}
-
-.code :global(.number) {
-  color: #5E5CE6;
-}
+/* シンタックスハイライト風（必要ならDOM側でクラス付与） */
 
 .copyButton {
   position: absolute;
@@ -151,6 +140,11 @@
 
 .copyButton:active {
   transform: scale(0.95);
+}
+
+.copyButton:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .errorMessage {

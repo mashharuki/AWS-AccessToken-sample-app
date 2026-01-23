@@ -6,6 +6,7 @@ export interface UserInfo {
 export interface JWTPayload {
   sub: string; // user id
   username: string;
+  sid: string; // session id
   exp: number; // expiration timestamp (seconds)
   iat: number; // issued at timestamp (seconds)
 }
@@ -15,6 +16,7 @@ export interface LoginResult {
   refreshToken: string;
   expiresIn: number;
   user: UserInfo;
+  csrfToken?: string;
 }
 
 export interface RefreshResult {

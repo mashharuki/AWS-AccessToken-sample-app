@@ -8,6 +8,14 @@ import { userRoutes } from "./routes/user.routes.js";
 export const createApp = () => {
   const app = new Hono();
 
+  const envOrigins = process.env.CORS_ORIGINS?.split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+  const allowedOrigins =
+    envOrigins && envOrigins.length > 0
+      ? envOrigins
+      : ["http://localhost:5173"];
+
   // Global error handler
   app.onError(errorHandler);
 
@@ -15,7 +23,8 @@ export const createApp = () => {
   app.use(
     "/*",
     cors({
-      origin: "http://localhost:5173",
+      origin: (origin) =>
+        origin && allowedOrigins.includes(origin) ? origin : undefined,
       credentials: true,
     }),
   );

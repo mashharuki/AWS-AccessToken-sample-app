@@ -1,8 +1,8 @@
-import { beforeAll, describe, expect, it } from "vitest";
 import { Hono } from "hono";
+import { beforeAll, describe, expect, it } from "vitest";
+import { errorHandler } from "../middleware/error-handler.js";
 import { authRoutes } from "../routes/auth.routes.js";
 import { userRoutes } from "../routes/user.routes.js";
-import { errorHandler } from "../middleware/error-handler.js";
 
 describe("User API integration", () => {
   let app: Hono;
@@ -23,6 +23,7 @@ describe("User API integration", () => {
     return {
       status: res.status,
       accessToken: body.accessToken as string,
+      csrfToken: body.csrfToken as string | undefined,
     };
   };
 
@@ -69,7 +70,7 @@ describe("User API integration", () => {
   });
 
   it("should update user profile when csrf token is valid", async () => {
-    const { status, accessToken } = await login();
+    const { status, accessToken, csrfToken } = await login();
     expect(status).toBe(200);
 
     const res = await app.request("/users/me", {
@@ -77,7 +78,7 @@ describe("User API integration", () => {
       headers: {
         Authorization: `Bearer ${accessToken}`,
         "Content-Type": "application/json",
-        "x-csrf-token": "csrf-demo-token",
+        "x-csrf-token": csrfToken ?? "",
       },
       body: JSON.stringify({
         username: "demo-updated",

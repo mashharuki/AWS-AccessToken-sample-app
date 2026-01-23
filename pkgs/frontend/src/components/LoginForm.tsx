@@ -1,6 +1,6 @@
 import { type FormEvent, useState } from "react";
+import { Link } from "react-router-dom";
 import { useAuth } from "../hooks/use-auth.ts";
-import "../styles/design-system.module.css";
 import styles from "../styles/LoginForm.module.css";
 
 interface LoginFormProps {
@@ -27,7 +27,7 @@ export const LoginForm = ({ onSuccess }: LoginFormProps) => {
     try {
       await login(username, password);
       onSuccess?.();
-    } catch (err) {
+    } catch {
       setError("ログインに失敗しました");
     } finally {
       setIsSubmitting(false);
@@ -81,6 +81,14 @@ export const LoginForm = ({ onSuccess }: LoginFormProps) => {
             </div>
           ) : null}
         </form>
+        <div className={styles.footer}>
+          <span className={styles.footerText}>
+            アカウントをお持ちでない場合
+          </span>
+          <Link className={styles.link} to="/signup">
+            サインアップ
+          </Link>
+        </div>
       </div>
     </div>
   );

@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TokenDebugPanel } from "../components/TokenDebugPanel.tsx";
 import { useAuth } from "../hooks/use-auth.ts";
 
-vi.mock("../contexts/use-auth.ts", () => ({
+vi.mock("../hooks/use-auth.ts", () => ({
   useAuth: vi.fn(),
 }));
 
@@ -20,7 +20,9 @@ const setupUseAuth = (overrides?: Partial<ReturnType<typeof useAuth>>) => {
     isAuthenticated: false,
     user: null,
     accessToken: null,
+    csrfToken: null,
     login,
+    signup: vi.fn(async () => {}),
     logout,
     refresh,
     ...overrides,

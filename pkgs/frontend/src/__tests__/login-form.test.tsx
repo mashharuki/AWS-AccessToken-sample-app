@@ -1,9 +1,10 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { LoginForm } from "../components/LoginForm.tsx";
 import { useAuth } from "../hooks/use-auth.ts";
 
-vi.mock("../contexts/use-auth.ts", () => ({
+vi.mock("../hooks/use-auth.ts", () => ({
   useAuth: vi.fn(),
 }));
 
@@ -15,7 +16,9 @@ const setupUseAuth = (overrides?: Partial<ReturnType<typeof useAuth>>) => {
     isAuthenticated: false,
     user: null,
     accessToken: null,
+    csrfToken: null,
     login,
+    signup: vi.fn(async () => {}),
     logout,
     refresh,
     ...overrides,
@@ -29,10 +32,13 @@ describe("LoginForm", () => {
     vi.clearAllMocks();
   });
 
+  const renderWithRouter = (ui: React.ReactElement) =>
+    render(<MemoryRouter>{ui}</MemoryRouter>);
+
   it("should render username/password inputs and submit button", () => {
     setupUseAuth();
 
-    render(<LoginForm />);
+    renderWithRouter(<LoginForm />);
 
     expect(screen.getByLabelText("ユーザー名")).toBeInTheDocument();
     expect(screen.getByLabelText("パスワード")).toBeInTheDocument();
@@ -44,7 +50,7 @@ describe("LoginForm", () => {
   it("should show validation error when fields are empty", async () => {
     setupUseAuth();
 
-    render(<LoginForm />);
+    renderWithRouter(<LoginForm />);
 
     fireEvent.click(screen.getByRole("button", { name: "ログイン" }));
 
@@ -57,7 +63,7 @@ describe("LoginForm", () => {
     const auth = setupUseAuth();
     const onSuccess = vi.fn();
 
-    render(<LoginForm onSuccess={onSuccess} />);
+    renderWithRouter(<LoginForm onSuccess={onSuccess} />);
 
     fireEvent.change(screen.getByLabelText("ユーザー名"), {
       target: { value: "demo" },
@@ -80,7 +86,7 @@ describe("LoginForm", () => {
       }),
     });
 
-    render(<LoginForm />);
+    renderWithRouter(<LoginForm />);
 
     fireEvent.change(screen.getByLabelText("ユーザー名"), {
       target: { value: "demo" },
@@ -100,7 +106,7 @@ describe("LoginForm", () => {
       login: vi.fn(() => new Promise<void>(() => {})),
     });
 
-    render(<LoginForm />);
+    renderWithRouter(<LoginForm />);
 
     fireEvent.change(screen.getByLabelText("ユーザー名"), {
       target: { value: "demo" },

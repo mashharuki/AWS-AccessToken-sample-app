@@ -1,8 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
+import { beforeEach } from "vitest";
 
 describe("CORS Configuration", () => {
+  beforeEach(() => {
+    delete process.env.CORS_ORIGINS;
+  });
+
   it("should set Access-Control-Allow-Origin to http://localhost:5173", async () => {
     const app = new Hono();
 

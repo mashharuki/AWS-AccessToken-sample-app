@@ -26,9 +26,9 @@ const getCsrfService = () => {
   return csrfService;
 };
 
-userRoutes.get("/me", authMiddleware, (c) => {
+userRoutes.get("/me", authMiddleware, async (c) => {
   const user = c.get("user");
-  const profile = getUserService().getProfile(user.sub);
+  const profile = await getUserService().getProfile(user.sub);
 
   if (!profile) {
     const response: ErrorResponse = {
@@ -45,7 +45,8 @@ userRoutes.patch("/me", authMiddleware, async (c) => {
   const user = c.get("user");
   const csrfToken = c.req.header("x-csrf-token");
 
-  if (!getCsrfService().validateToken(user.sub, csrfToken)) {
+  const isValidCsrf = await getCsrfService().validateToken(user.sid, csrfToken);
+  if (!isValidCsrf) {
     const response: ErrorResponse = {
       error: "Invalid CSRF token",
     };
@@ -61,7 +62,7 @@ userRoutes.patch("/me", authMiddleware, async (c) => {
   }
 
   const payload = body as UpdateProfileRequest;
-  const result = getUserService().updateProfile(user.sub, payload);
+  const result = await getUserService().updateProfile(user.sub, payload);
 
   if (result.status === "ValidationError") {
     const response: ErrorResponse = {

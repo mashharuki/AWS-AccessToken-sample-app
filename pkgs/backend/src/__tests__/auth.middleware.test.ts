@@ -1,6 +1,6 @@
-import { describe, it, expect, beforeAll } from "vitest";
 import { Hono } from "hono";
 import { SignJWT } from "jose";
+import { beforeAll, describe, expect, it } from "vitest";
 import { authMiddleware } from "../middleware/auth.middleware.js";
 
 describe("Auth Middleware", () => {
@@ -17,6 +17,7 @@ describe("Auth Middleware", () => {
     return new SignJWT({
       sub: "user-demo-001",
       username: "demo",
+      sid: "session-demo",
     })
       .setProtectedHeader({ alg: "HS256" })
       .setIssuedAt(now)

@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ProtectedRoute } from "../components/ProtectedRoute.tsx";
 import { useAuth } from "../hooks/use-auth.ts";
 
-vi.mock("../contexts/use-auth.ts", () => ({
+vi.mock("../hooks/use-auth.ts", () => ({
   useAuth: vi.fn(),
 }));
 
@@ -24,7 +24,9 @@ describe("ProtectedRoute", () => {
       isAuthenticated: true,
       user: { id: "user-demo-001", username: "demo" },
       accessToken: "token",
+      csrfToken: "csrf-token",
       login: vi.fn(),
+      signup: vi.fn(async () => {}),
       logout: vi.fn(),
       refresh: vi.fn(),
     });
@@ -43,7 +45,9 @@ describe("ProtectedRoute", () => {
       isAuthenticated: false,
       user: null,
       accessToken: null,
+      csrfToken: null,
       login: vi.fn(),
+      signup: vi.fn(async () => {}),
       logout: vi.fn(),
       refresh: vi.fn(),
     });
