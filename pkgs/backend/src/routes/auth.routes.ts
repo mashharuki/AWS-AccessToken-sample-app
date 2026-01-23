@@ -46,7 +46,7 @@ authRoutes.post("/login", async (c) => {
     setCookie(c, "refreshToken", result.refreshToken, {
       httpOnly: true,
       secure: true,
-      sameSite: "Strict",
+      sameSite: "None", // Cross-site requests are allowed (required for CloudFront + API Gateway)
       path: "/",
       maxAge: 604800, // 7 days in seconds
     });
@@ -95,7 +95,7 @@ authRoutes.post("/signup", async (c) => {
     setCookie(c, "refreshToken", result.refreshToken, {
       httpOnly: true,
       secure: true,
-      sameSite: "Strict",
+      sameSite: "None", // Cross-site requests are allowed (required for CloudFront + API Gateway)
       path: "/",
       maxAge: 604800,
     });
@@ -161,7 +161,7 @@ authRoutes.post("/logout", async (c) => {
   setCookie(c, "refreshToken", "", {
     httpOnly: true,
     secure: true,
-    sameSite: "Strict",
+    sameSite: "None", // Cross-site requests are allowed (required for CloudFront + API Gateway)
     path: "/",
     maxAge: 0,
   });

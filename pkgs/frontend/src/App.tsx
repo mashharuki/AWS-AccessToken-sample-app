@@ -11,8 +11,26 @@ import { useAuth } from "./hooks/use-auth.ts";
  */
 function App() {
   // 認証情報を取得
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isLoading } = useAuth();
   const debugMode = import.meta.env.DEV;
+
+  // Show loading state while checking authentication
+  if (isLoading) {
+    return (
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          height: "100vh",
+          fontSize: "18px",
+          color: "#666",
+        }}
+      >
+        読み込み中...
+      </div>
+    );
+  }
 
   return (
     <Routes>

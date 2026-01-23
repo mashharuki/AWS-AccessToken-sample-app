@@ -329,6 +329,12 @@ pnpm cdk synth    # CloudFormationテンプレート生成
 pnpm cdk deploy   # デプロイ
 ```
 
+クリーンナップ
+
+```bash
+pnpm cdk destroy '*'
+```
+
 ### ログ例
 
 アクセストークンの検証に成功した時のログ

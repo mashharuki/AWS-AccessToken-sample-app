@@ -17,6 +17,7 @@ interface UserInfo {
 
 interface AuthContextValue {
   isAuthenticated: boolean;
+  isLoading: boolean;
   user: UserInfo | null;
   accessToken: string | null;
   csrfToken: string | null;
@@ -56,6 +57,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [user, setUser] = useState<UserInfo | null>(null);
   const [csrfToken, setCsrfToken] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true); // Start with loading state
   const refreshInProgress = useRef(false);
 
   /**
@@ -172,15 +174,26 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   }, []);
 
+  // Initial refresh attempt on mount
   useEffect(() => {
-    refresh().catch(() => {
-      // Refresh failure should leave the app unauthenticated.
-    });
+    const initAuth = async () => {
+      try {
+        await refresh();
+      } catch (error) {
+        // Refresh failure should leave the app unauthenticated.
+        console.log("Initial auth refresh failed:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    initAuth();
   }, [refresh]);
 
   const value = useMemo<AuthContextValue>(
     () => ({
       isAuthenticated: Boolean(accessToken),
+      isLoading,
       user,
       accessToken,
       csrfToken,
@@ -189,7 +202,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       logout,
       refresh,
     }),
-    [accessToken, user, csrfToken, login, signup, logout, refresh],
+    [accessToken, user, csrfToken, isLoading, login, signup, logout, refresh],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

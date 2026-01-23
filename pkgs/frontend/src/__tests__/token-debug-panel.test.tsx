@@ -18,6 +18,7 @@ const setupUseAuth = (overrides?: Partial<ReturnType<typeof useAuth>>) => {
   const refresh = vi.fn(async () => {});
   const value = {
     isAuthenticated: false,
+    isLoading: false,
     user: null,
     accessToken: null,
     csrfToken: null,

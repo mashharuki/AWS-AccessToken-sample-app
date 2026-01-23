@@ -12,6 +12,7 @@ vi.mock("../lib/api-client.ts", () => ({
 
 interface AuthContextValue {
   isAuthenticated: boolean;
+  isLoading: boolean;
   user: { id: string; username: string } | null;
   accessToken: string | null;
   csrfToken: string | null;
@@ -25,6 +26,7 @@ const createMockAuthValue = (
   overrides?: Partial<AuthContextValue>,
 ): AuthContextValue => ({
   isAuthenticated: false,
+  isLoading: false,
   user: null,
   accessToken: null,
   csrfToken: null,

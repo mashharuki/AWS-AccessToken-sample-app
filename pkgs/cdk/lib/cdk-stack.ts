@@ -58,26 +58,18 @@ export class CdkStack extends Stack {
             cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
           cachePolicy: cloudfront.CachePolicy.CACHING_DISABLED,
         },
-        additionalBehaviors: {
-          "/assets/*": {
-            origin: siteOrigin,
-            viewerProtocolPolicy:
-              cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
-            cachePolicy: cloudfront.CachePolicy.CACHING_OPTIMIZED,
-          },
-        },
         errorResponses: [
           {
             httpStatus: 403,
             responseHttpStatus: 200,
             responsePagePath: "/index.html",
-            ttl: Duration.minutes(5),
+            ttl: Duration.seconds(0),
           },
           {
             httpStatus: 404,
             responseHttpStatus: 200,
             responsePagePath: "/index.html",
-            ttl: Duration.minutes(5),
+            ttl: Duration.seconds(0),
           },
         ],
       },
@@ -111,38 +103,18 @@ export class CdkStack extends Stack {
       }),
     );
 
-    // アセット（/assets）を長期キャッシュ
-    new s3deploy.BucketDeployment(this, "DeployFrontendAssets", {
-      sources: [
-        s3deploy.Source.asset(
-          path.join(__dirname, "../../frontend/dist/assets"),
-        ),
-      ],
-      destinationBucket: siteBucket,
-      destinationKeyPrefix: "assets",
-      distribution,
-      distributionPaths: ["/assets/*"],
-      cacheControl: [
-        s3deploy.CacheControl.setPublic(),
-        s3deploy.CacheControl.maxAge(Duration.days(30)),
-      ],
-    });
-
-    // HTMLやルート直下は短期キャッシュ
+    // 全てのファイルを一度にデプロイ（アトミックな操作）
     new s3deploy.BucketDeployment(this, "DeployFrontend", {
-      sources: [
-        s3deploy.Source.asset(path.join(__dirname, "../../frontend/dist"), {
-          exclude: ["assets/**"],
-        }),
-      ],
+      sources: [s3deploy.Source.asset(path.join(__dirname, "../../frontend/dist"))],
       destinationBucket: siteBucket,
       distribution,
       distributionPaths: ["/*"],
       cacheControl: [
         s3deploy.CacheControl.setPublic(),
-        s3deploy.CacheControl.maxAge(Duration.minutes(5)),
+        s3deploy.CacheControl.maxAge(Duration.seconds(0)),
         s3deploy.CacheControl.mustRevalidate(),
       ],
+      prune: true, // 古いファイルを削除
     });
 
     // DynamoDBテーブルの作成(Usersテーブル)

@@ -22,6 +22,7 @@ describe("ProtectedRoute", () => {
   it("should render children when authenticated", () => {
     vi.mocked(useAuth).mockReturnValue({
       isAuthenticated: true,
+      isLoading: false,
       user: { id: "user-demo-001", username: "demo" },
       accessToken: "token",
       csrfToken: "csrf-token",
@@ -43,6 +44,7 @@ describe("ProtectedRoute", () => {
   it("should redirect to login when unauthenticated", () => {
     vi.mocked(useAuth).mockReturnValue({
       isAuthenticated: false,
+      isLoading: false,
       user: null,
       accessToken: null,
       csrfToken: null,
